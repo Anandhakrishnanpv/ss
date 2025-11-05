@@ -1,0 +1,1231 @@
+🧩 Lab Assignment 1 - Working with Basic Linux Commands
+1. Display the current working directory
+
+Command:
+
+pwd
+
+
+Explanation:
+pwd (Print Working Directory) shows the current directory path where you are located.
+
+How to run:
+Type pwd in the terminal and press Enter.
+
+2. Long list the content of root directory and interpret the fields
+
+Command:
+
+ls -l /
+
+
+Explanation:
+ls -l lists files in long format (permissions, owner, size, date, name).
+/ means the root directory.
+
+3. List files and directories in your home directory with hidden files
+
+Command:
+
+ls -la ~
+
+
+Explanation:
+
+~ → home directory
+
+-a → shows hidden files (starting with .)
+
+-l → long format
+
+To create hidden file:
+
+touch .hiddenfile
+
+4. Work with file management commands
+Task	Command	Description
+Create directory	mkdir testdir	Creates a directory
+Create file	touch file1.txt	Creates an empty file
+Display file	cat file1.txt	Prints content
+Copy file	cp file1.txt file2.txt	Copies file
+Move file	mv file1.txt /tmp/	Moves file
+Find file	find . -name "file2.txt"	Searches for file
+Remove directory	rmdir testdir	Deletes empty directory
+Remove file	rm file2.txt	Deletes file
+Display first 5 lines	head -5 file1.txt	Shows top lines
+Display last 5 lines	tail -5 file1.txt	Shows bottom lines
+5. Identify who is the current user
+
+Command:
+
+whoami
+
+
+Explanation:
+Displays your current logged-in username.
+
+6. Store the list of current users in a file called usr
+
+Command:
+
+who > usr
+
+
+Explanation:
+Redirects (>) output of who command to file usr.
+
+7. Explore wc, cut, sort commands
+Command	Description
+wc -l file.txt	Counts lines
+wc -w file.txt	Counts words
+cut -d' ' -f1 file.txt	Extracts first field (by space)
+sort file.txt	Sorts lines alphabetically
+8. Work with chmod command
+
+Steps:
+
+touch f1.txt              # a. create file
+ls -l f1.txt              # b. view permissions
+chmod g+rwx f1.txt        # c. give group all permissions
+chmod o+x f1.txt          # d. give others execute only
+chmod g-w f1.txt          # e. remove write from group
+chmod 744 f1.txt          # f. owner full, others read only
+
+
+Explanation:
+chmod changes file permissions using symbolic or numeric mode.
+
+9. Change to other user (su / sudo)
+
+Command:
+
+su username
+sudo command
+
+
+Difference:
+
+su → Switch user entirely.
+
+sudo → Run only one command with admin privileges.
+
+10. Display all processes of the user
+
+Command:
+
+ps -u $(whoami)
+
+
+Explanation:
+Shows all running processes belonging to current user.
+
+11. Display all processes including system processes
+
+Command:
+
+ps -ef
+
+
+Explanation:
+Lists all processes (system + user) in full detail.
+
+12. Kill a running process
+
+Command:
+
+kill <PID>
+
+
+Explanation:
+Stops a process using its Process ID (PID).
+Get PID using ps -ef or top.
+
+13. Work with top command
+
+Command:
+
+top
+
+
+Explanation:
+Displays live, dynamic process view (CPU, memory usage).
+Press q to exit.
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+🧩 Lab Assignment 2 – Working with Linux Shell
+1️⃣ Display current path, contents, current user, and date
+
+Code:
+
+#!/bin/bash
+echo "Current Path: $(pwd)"
+echo "Contents of Current Directory:"
+ls
+echo "Current User: $(whoami)"
+echo "Current Date: $(date)"
+
+
+Save as: info.sh
+Make executable:
+
+chmod +x info.sh
+
+
+Run:
+
+./info.sh
+
+
+Output Example:
+
+Current Path: /home/user
+Contents of Current Directory:
+file1.txt  Documents
+Current User: anand
+Current Date: Wed Nov 5 10:00:00 IST 2025
+
+2️⃣ Create directory test and copy /etc/passwd
+
+Code:
+
+#!/bin/bash
+mkdir test
+cp /etc/passwd test/
+echo "File copied successfully to test directory."
+
+
+Run:
+
+chmod +x copy_passwd.sh
+./copy_passwd.sh
+
+
+Output:
+
+File copied successfully to test directory.
+
+3️⃣ System Info Script (sysinfo.sh)
+
+Code:
+
+#!/bin/bash
+echo "Hostname: $(hostname)"
+echo "Logged in users:"
+who
+echo "Disk Usage:"
+df -h
+echo "Memory Usage:"
+free -h
+
+
+Run:
+
+chmod +x sysinfo.sh
+./sysinfo.sh
+
+
+Output:
+
+Hostname: my-pc
+Logged in users:
+anand     tty1     2025-11-05 09:00
+Disk Usage:
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1        50G   20G   30G  40% /
+Memory Usage:
+              total        used        free
+Mem:           7.8G        2.3G        5.5G
+
+4️⃣ Arithmetic Operations (Sum, Difference, Product, Quotient, Remainder)
+
+Code:
+
+#!/bin/bash
+read -p "Enter first number: " a
+read -p "Enter second number: " b
+echo "Sum: $((a + b))"
+echo "Difference: $((a - b))"
+echo "Product: $((a * b))"
+echo "Quotient: $((a / b))"
+echo "Remainder: $((a % b))"
+
+
+Run:
+
+chmod +x calc.sh
+./calc.sh
+
+
+Output Example:
+
+Enter first number: 10
+Enter second number: 3
+Sum: 13
+Difference: 7
+Product: 30
+Quotient: 3
+Remainder: 1
+
+5️⃣ Check if input is a file or directory
+
+Code:
+
+#!/bin/bash
+read -p "Enter filename or directory: " name
+if [ -d "$name" ]; then
+  echo "$name is a directory. Listing contents:"
+  ls "$name"
+elif [ -f "$name" ]; then
+  echo "$name is a file. Displaying contents:"
+  cat "$name"
+else
+  echo "$name does not exist."
+fi
+
+
+Run:
+
+chmod +x checkfile.sh
+./checkfile.sh
+
+6️⃣ Time-based Greeting Script
+
+Code:
+
+#!/bin/bash
+hour=$(date +%H)
+
+if [ $hour -ge 0 ] && [ $hour -lt 12 ]; then
+  echo "Good Morning!"
+elif [ $hour -ge 12 ] && [ $hour -lt 17 ]; then
+  echo "Good Afternoon!"
+else
+  echo "Good Evening!"
+fi
+
+
+Run:
+
+chmod +x greet.sh
+./greet.sh
+
+7️⃣ Factorial of a Number
+
+Code:
+
+#!/bin/bash
+read -p "Enter a number: " n
+fact=1
+for (( i=1; i<=n; i++ ))
+do
+  fact=$((fact * i))
+done
+echo "Factorial of $n is $fact"
+
+
+Run:
+
+chmod +x factorial.sh
+./factorial.sh
+
+
+Example:
+
+Enter a number: 5
+Factorial of 5 is 120
+
+8️⃣ Find PID and Kill Process (with confirmation)
+
+Code:
+
+#!/bin/bash
+read -p "Enter process name: " pname
+pid=$(pgrep "$pname")
+
+if [ -z "$pid" ]; then
+  echo "Process not found!"
+else
+  echo "Process ID of $pname is $pid"
+  read -p "Do you want to kill it? (y/n): " choice
+  if [ "$choice" = "y" ]; then
+    kill "$pid"
+    echo "Process killed."
+  else
+    echo "Operation cancelled."
+  fi
+fi
+
+
+Run:
+
+chmod +x killproc.sh
+./killproc.sh
+
+9️⃣ Menu-driven System Admin Script
+
+Code:
+
+#!/bin/bash
+
+while true
+do
+  echo "========== MENU =========="
+  echo "1. Display Disk Usage"
+  echo "2. Display Memory Usage"
+  echo "3. Ping a Host"
+  echo "4. Exit"
+  read -p "Enter your choice: " choice
+
+  case $choice in
+    1) df -h ;;
+    2) free -h ;;
+    3) read -p "Enter hostname or IP: " host; ping -c 4 "$host" ;;
+    4) echo "Exiting..."; break ;;
+    *) echo "Invalid option!" ;;
+  esac
+done
+
+
+Run:
+
+chmod +x menu.sh
+./menu.sh
+
+🔟 Check if User Exists
+
+Code:
+
+#!/bin/bash
+read -p "Enter username: " uname
+if id "$uname" &>/dev/null; then
+  echo "User '$uname' exists."
+else
+  echo "User '$uname' does not exist."
+fi
+
+
+Run:
+
+chmod +x usercheck.sh
+./usercheck.sh
+
+
+------------------------------------------------------------------------------------------------------
+
+
+
+🧩 Lab Sheet 3 — Working with Command Line Arguments
+Example 1: Basic Command Line Arguments
+
+File: cmdargs.sh
+
+#!/bin/bash
+echo "Script name : $0"
+echo "First argument : $1"
+echo "Second argument : $2"
+echo "Total arguments : $#"
+echo "All arguments (\$@): $@"
+echo "All arguments (\$*): $*"
+
+s=$(( $1 + $2 ))
+echo "Sum = $s"
+
+
+To run:
+
+chmod +x cmdargs.sh
+./cmdargs.sh 5 10
+
+
+Output:
+
+Script name : ./cmdargs.sh
+First argument : 5
+Second argument : 10
+Total arguments : 2
+All arguments ($@): 5 10
+All arguments ($*): 5 10
+Sum = 15
+
+Example 2: Receiving Multiple Arguments
+
+File: cmdargs1.sh
+
+#!/bin/bash
+# Script to receive 5 arguments
+if [ $# -lt 5 ]; then
+  echo "Usage: $0 <num1> <num2> <num3> <num4> <num5>"
+  exit 1
+fi
+
+for arg in "$@"
+do
+  echo "Argument : $arg"
+done
+
+
+Run:
+
+chmod +x cmdargs1.sh
+./cmdargs1.sh 10 20 30 40 50
+
+🧠 Assignment Questions
+1️⃣ Copy a file (using command line arguments)
+
+File: copyfile.sh
+
+#!/bin/bash
+# Copy file using arguments
+if [ $# -ne 2 ]; then
+  echo "Usage: $0 <source_file> <destination_file>"
+  exit 1
+fi
+
+cp "$1" "$2"
+echo "File copied from $1 to $2 successfully."
+
+
+Run:
+
+chmod +x copyfile.sh
+./copyfile.sh file1.txt file2.txt
+
+2️⃣ Check if argument is file or directory
+
+File: checktype.sh
+
+#!/bin/bash
+for arg in "$@"
+do
+  if [ -f "$arg" ]; then
+    echo "$arg is a file."
+  elif [ -d "$arg" ]; then
+    echo "$arg is a directory."
+  else
+    echo "$arg does not exist."
+  fi
+done
+
+
+Run:
+
+chmod +x checktype.sh
+./checktype.sh /etc passwd myfolder
+
+3️⃣ Check file existence and permissions
+
+File: checkfile.sh
+
+#!/bin/bash
+if [ $# -ne 1 ]; then
+  echo "Usage: $0 <filename>"
+  exit 1
+fi
+
+if [ -e "$1" ]; then
+  echo "File $1 exists."
+  ls -l "$1"
+  
+  if [ -w "$1" ]; then
+    echo "Warning: $1 has write permission!"
+  else
+    echo "$1 does not have write permission."
+  fi
+else
+  echo "File $1 does not exist."
+fi
+
+
+Run:
+
+chmod +x checkfile.sh
+./checkfile.sh myfile.txt
+
+4️⃣ Check port status using ss command
+
+File: checkport.sh
+
+#!/bin/bash
+if [ $# -ne 1 ]; then
+  echo "Usage: $0 <port_number>"
+  exit 1
+fi
+
+port=$1
+echo "Checking port $port..."
+
+# Check if port is listening
+if ss -tuln | grep -q ":$port "; then
+  echo "Port $port is in LISTEN mode."
+  echo "Process using the port:"
+  sudo ss -tulnp | grep ":$port"
+else
+  echo "Port $port is CLOSED."
+fi
+
+
+Run:
+
+chmod +x checkport.sh
+./checkport.sh 22
+
+
+Output Example:
+
+Checking port 22...
+Port 22 is in LISTEN mode.
+Process using the port:
+tcp   LISTEN  0  128  0.0.0.0:22  *:*  users:(("sshd",pid=1234,fd=3))
+
+5️⃣ Generate Hash of a File
+
+File: filehash.sh
+
+#!/bin/bash
+if [ $# -ne 2 ]; then
+  echo "Usage: $0 <filename> <algorithm>"
+  echo "Example: $0 myfile.txt sha256"
+  exit 1
+fi
+
+file=$1
+algo=$2
+
+if [ ! -f "$file" ]; then
+  echo "Error: File $file not found!"
+  exit 1
+fi
+
+echo "Generating $algo hash for $file..."
+openssl dgst -$algo "$file"
+
+
+Run:
+
+chmod +x filehash.sh
+./filehash.sh myfile.txt sha256
+
+
+Output Example:
+
+Generating sha256 hash for myfile.txt...
+SHA256(myfile.txt)= 1a2b3c4d5e6f7g8h9i0j...
+
+
+
+
+--------------------------------------------------------------------------------------------------
+
+
+
+🧩 Lab Sheet 4 — Working with Files in Bash
+1️⃣ Read a file line by line using while loop
+
+File: readlines.sh
+
+#!/bin/bash
+# Reading a file line by line
+
+filename="user.txt"
+
+if [ ! -f "$filename" ]; then
+  echo "File not found: $filename"
+  exit 1
+fi
+
+n=1
+while IFS= read -r line
+do
+  echo "Line $n: $line"
+  ((n++))
+done < "$filename"
+
+
+How to run:
+
+chmod +x readlines.sh
+./readlines.sh
+
+
+Output Example:
+
+Line 1: anand
+Line 2: krish
+Line 3: priya
+
+2️⃣ Rename all files ending with MCA → 2024MCA1, 2024MCA2, ...
+
+File: rename_mca.sh
+
+#!/bin/bash
+count=1
+
+for file in *MCA
+do
+  if [ -f "$file" ]; then
+    mv "$file" "2024MCA$count"
+    echo "Renamed $file → 2024MCA$count"
+    ((count++))
+  fi
+done
+
+
+How to run:
+
+chmod +x rename_mca.sh
+./rename_mca.sh
+
+
+Example Before Run:
+
+ABCMCA  xyzMCA  helloMCA
+
+
+After Run:
+
+2024MCA1  2024MCA2  2024MCA3
+
+3️⃣ Change extension of all files in current directory to .MCA
+
+File: change_ext.sh
+
+#!/bin/bash
+for file in *.*
+do
+  base="${file%.*}"
+  mv "$file" "$base.MCA"
+  echo "Changed $file → $base.MCA"
+done
+
+
+Run:
+
+chmod +x change_ext.sh
+./change_ext.sh
+
+
+Before:
+
+file1.txt  report.doc
+
+
+After:
+
+file1.MCA  report.MCA
+
+🧠 Exercises
+4️⃣ Display file content line by line with line number
+
+File: display_lines.sh
+
+#!/bin/bash
+if [ $# -ne 1 ]; then
+  echo "Usage: $0 <filename>"
+  exit 1
+fi
+
+file=$1
+if [ ! -f "$file" ]; then
+  echo "File not found!"
+  exit 1
+fi
+
+n=1
+while IFS= read -r line
+do
+  echo "Line $n: $line"
+  ((n++))
+done < "$file"
+
+
+Run:
+
+chmod +x display_lines.sh
+./display_lines.sh input.txt
+
+5️⃣ Count words, lines, and characters in a text file
+
+File: count_file.sh
+
+#!/bin/bash
+if [ $# -ne 1 ]; then
+  echo "Usage: $0 <filename>"
+  exit 1
+fi
+
+file=$1
+if [ ! -f "$file" ]; then
+  echo "File not found!"
+  exit 1
+fi
+
+lines=$(wc -l < "$file")
+words=$(wc -w < "$file")
+chars=$(wc -m < "$file")
+
+echo "File: $file"
+echo "Lines: $lines"
+echo "Words: $words"
+echo "Characters: $chars"
+
+
+Run:
+
+chmod +x count_file.sh
+./count_file.sh user.txt
+
+6️⃣ Welcome each user from file
+
+File: welcome_users.sh
+
+#!/bin/bash
+file="user.txt"
+
+if [ ! -f "$file" ]; then
+  echo "File not found!"
+  exit 1
+fi
+
+while IFS= read -r user
+do
+  echo "Welcome, $user!"
+done < "$file"
+
+
+Run:
+
+chmod +x welcome_users.sh
+./welcome_users.sh
+
+
+Output Example:
+
+Welcome, anand!
+Welcome, priya!
+Welcome, raj!
+
+7️⃣ Print username and home directory from /etc/passwd
+
+File: user_home.sh
+
+#!/bin/bash
+echo "Username    |   Home Directory"
+echo "-------------------------------"
+
+while IFS=: read -r username _ _ _ _ homedir shell
+do
+  # Ignore system users (non-login shells)
+  if [[ "$shell" != */false && "$shell" != */nologin ]]; then
+    echo "$username   |   $homedir"
+  fi
+done < /etc/passwd
+
+
+Run:
+
+chmod +x user_home.sh
+./user_home.sh
+
+
+Output Example:
+
+Username    |   Home Directory
+-------------------------------
+anand       |   /home/anand
+root        |   /root
+
+8️⃣ Find Maximum and Minimum from Numbers File
+
+File: max_min.sh
+
+#!/bin/bash
+if [ $# -ne 1 ]; then
+  echo "Usage: $0 <filename>"
+  exit 1
+fi
+
+file=$1
+if [ ! -f "$file" ]; then
+  echo "File not found!"
+  exit 1
+fi
+
+max=$(sort -n "$file" | tail -1)
+min=$(sort -n "$file" | head -1)
+
+echo "Maximum: $max"
+echo "Minimum: $min"
+
+
+Run:
+
+chmod +x max_min.sh
+./max_min.sh numbers.txt
+
+
+Output Example:
+
+Maximum: 98
+Minimum: 12
+
+
+
+
+🧩 Switch Case Structure in Bash
+🧠 Purpose
+
+The case statement in Bash is used to perform multi-way branching — similar to switch in C, C++, or Java.
+It helps simplify multiple if-elif-else conditions into a clean structure.
+
+🧩 Syntax
+case EXPRESSION in
+  PATTERN_1)
+    STATEMENTS
+    ;;
+    
+  PATTERN_2)
+    STATEMENTS
+    ;;
+    
+  PATTERN_N)
+    STATEMENTS
+    ;;
+    
+  *)
+    STATEMENTS   # Default case
+    ;;
+esac
+
+
+Explanation:
+
+EXPRESSION: The variable or input to be matched.
+
+PATTERN: The value(s) to compare.
+
+;; marks the end of each case block.
+
+*) represents the default case (executed if no match is found).
+
+The block must end with esac (reverse of “case”).
+
+✅ Example: Color Selection
+#!/bin/bash
+echo "Which color do you like best?"
+echo "1 - Blue"
+echo "2 - Red"
+echo "3 - Yellow"
+echo "4 - Green"
+echo "5 - Orange"
+
+read color
+
+case $color in
+  1) echo "Blue is a primary color.";;
+  2) echo "Red is a primary color.";;
+  3) echo "Yellow is a primary color.";;
+  4) echo "Green is a secondary color.";;
+  5) echo "Orange is a secondary color.";;
+  *) echo "This color is not available. Please choose a different one.";;
+esac
+
+⚙️ How to Run
+
+Create the file:
+
+nano color_choice.sh
+
+
+Paste the script and save (Ctrl + O, then Enter, then Ctrl + X).
+
+Make it executable:
+
+chmod +x color_choice.sh
+
+
+Run the script:
+
+./color_choice.sh
+
+📤 Example Output
+Which color do you like best?
+1 - Blue
+2 - Red
+3 - Yellow
+4 - Green
+5 - Orange
+3
+Yellow is a primary color.
+
+🧩 Additional Practice Examples
+1️⃣ Arithmetic Operations Menu
+#!/bin/bash
+echo "Enter two numbers:"
+read a b
+
+echo "Choose an operation:"
+echo "1 - Addition"
+echo "2 - Subtraction"
+echo "3 - Multiplication"
+echo "4 - Division"
+read choice
+
+case $choice in
+  1) echo "Result = $((a + b))";;
+  2) echo "Result = $((a - b))";;
+  3) echo "Result = $((a * b))";;
+  4) echo "Result = $((a / b))";;
+  *) echo "Invalid choice!";;
+esac
+
+2️⃣ Day of the Week
+#!/bin/bash
+read -p "Enter a number (1-7): " day
+
+case $day in
+  1) echo "Sunday";;
+  2) echo "Monday";;
+  3) echo "Tuesday";;
+  4) echo "Wednesday";;
+  5) echo "Thursday";;
+  6) echo "Friday";;
+  7) echo "Saturday";;
+  *) echo "Invalid input! Enter between 1-7.";;
+esac
+
+3️⃣ File Menu (Check File Type)
+#!/bin/bash
+read -p "Enter a file or directory name: " name
+
+case $name in
+  */) echo "$name is a directory.";;
+  *.*) echo "$name is a file.";;
+  *) echo "Unknown type or doesn't exist.";;
+esac
+
+
+
+
+-------------------------------------------------------------------------------------------------
+
+
+
+🧩 LAB Assignment 6 — Using GDB (GNU Debugger)
+🧠 Objective
+
+To debug a simple C program using GDB — analyze variable values, stack, and assembly code.
+
+1️⃣ Write a C program (add.c)
+#include <stdio.h>
+
+int add(int x, int y) {
+    int sum = x + y;
+    return sum;
+}
+
+int main() {
+    int a = 5, b = 7, result;
+    result = add(a, b);
+    printf("Sum = %d\n", result);
+    return 0;
+}
+
+2️⃣ Compile the program with GDB debug info
+
+Use -ggdb option to include debugging symbols.
+
+gcc -ggdb -o add add.c
+
+
+This generates an executable file add ready for debugging.
+
+3️⃣ Start GDB
+gdb ./add
+
+4️⃣ List the program (from line 1)
+
+Command:
+
+list 1
+
+
+Output Example:
+
+1   #include <stdio.h>
+2
+3   int add(int x, int y) {
+4       int sum = x + y;
+5       return sum;
+6   }
+7
+8   int main() {
+9       int a = 5, b = 7, result;
+10      result = add(a, b);
+11      printf("Sum = %d\n", result);
+12      return 0;
+13  }
+
+5️⃣ Run the program
+
+Command:
+
+run
+
+
+Output:
+
+Starting program: ./add
+Sum = 12
+[Inferior 1 (process 1234) exited normally]
+
+6️⃣ Insert a breakpoint at line 7 (before main)
+
+Command:
+
+break 7
+
+
+Output:
+
+Breakpoint 1 at 0x1149: file add.c, line 7.
+
+7️⃣ Run the program again
+
+Command:
+
+run
+
+
+Output:
+
+Starting program: ./add
+Breakpoint 1, main () at add.c:8
+8       int a = 5, b = 7, result;
+
+8️⃣ Print the values of variables
+
+Since you’re at the beginning of main, variables are not initialized yet.
+Step through the code to assign values.
+
+Command:
+
+next
+
+
+(repeat until after the assignment line)
+
+Then check:
+
+print a
+print b
+
+
+Output:
+
+$1 = 5
+$2 = 7
+
+9️⃣ Display Register Values
+
+Command:
+
+info registers
+
+
+Output Example:
+
+rax            0x0
+rbx            0x0
+rcx            0x7ffff7fc9000
+rdx            0x0
+rsp            0x7fffffffe4f0
+rbp            0x7fffffffe500
+...
+
+🔟 Display Stack Pointer Address
+
+Command:
+
+print $sp
+
+
+(or on x86_64:)
+
+print $rsp
+
+
+Output Example:
+
+$3 = (void *) 0x7fffffffe4f0
+
+
+
+---------------------------------------------------------------------------------------------
+
+
+This shows where the stack pointer points to in memory.
+
+11️⃣ Examine Stack Contents
+
+Use the examine command (x) to view memory at the stack pointer.
+
+Command:
+
+x/10xb $sp
+
+
+Explanation:
+
+x → examine memory
+
+/10x → display 10 items in hex format
+
+b → show bytes
+
+$sp → stack pointer address
+
+Output Example:
+
+0x7fffffffe4f0: 0xf0 0xe4 0xff 0xff 0xff 0x7f 0x00 0x00 0x12 0x00
+
+12️⃣ Get Assembly Code for main Function
+
+Command:
+
+disassemble main
+
+
+Output Example:
+
+Dump of assembler code for function main:
+   0x0000000000001149 <+0>:    push   %rbp
+   0x000000000000114a <+1>:    mov    %rsp,%rbp
+   0x000000000000114d <+4>:    mov    $0x5,-0x4(%rbp)
+   0x0000000000001154 <+11>:   mov    $0x7,-0x8(%rbp)
+   0x000000000000115b <+18>:   mov    -0x4(%rbp),%edx
+   ...
+End of assembler dump.
+
+13️⃣ Get Assembly Code for add Function
+
+Command:
+
+disassemble add
+
+
+Output Example:
+
+Dump of assembler code for function add:
+   0x0000000000001129 <+0>:    push   %rbp
+   0x000000000000112a <+1>:    mov    %rsp,%rbp
+   0x000000000000112d <+4>:    mov    %edi,-0x4(%rbp)
+   0x0000000000001130 <+7>:    mov    %esi,-0x8(%rbp)
+   0x0000000000001133 <+10>:   mov    -0x4(%rbp),%edx
+   0x0000000000001136 <+13>:   mov    -0x8(%rbp),%eax
+   0x0000000000001139 <+16>:   add    %edx,%eax
+   0x000000000000113b <+18>:   pop    %rbp
+   0x000000000000113c <+19>:   ret
+End of assembler dump.
